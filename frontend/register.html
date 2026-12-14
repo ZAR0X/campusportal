@@ -2,38 +2,58 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Register - Placement Drive Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <title>Create account | CampusHire</title>
 </head>
 <body>
-  <header><h1>Placement Drive Portal</h1></header>
-  <main>
-    <div class="card narrow">
-      <h2>Student Registration</h2>
-      <form id="registerForm">
-        <label for="regName">Full name</label>
-        <input type="text" id="regName" name="name">
-        <label for="regEmail">Email</label>
-        <input type="email" id="regEmail" name="email">
-        <label for="regPassword">Password</label>
-        <input type="password" id="regPassword" name="password">
-        <label for="regBranch">Branch</label>
-        <select id="regBranch" name="branch">
-          <option value="">-- Select branch --</option>
-          <option value="CSE">CSE</option>
-          <option value="IT">IT</option>
-          <option value="ECE">ECE</option>
-          <option value="MECH">MECH</option>
-        </select>
-        <div class="check">
-          <input type="checkbox" id="regTerms" name="terms">
-          <label for="regTerms">I accept the terms and conditions</label>
+  <div class="backdrop"></div>
+  <main class="page" style="max-width: 760px;">
+    <a href="index.html" class="sidebar__brand"><span class="brand">Campus<span>Hire</span></span></a>
+    <h1 class="display" id="registerHeading" style="margin-top: 24px;">Create your student account</h1>
+    <p class="lead">Your branch decides which drives you can apply to.</p>
+
+    <form id="registerForm" class="panel section">
+      <div class="grid-2">
+        <div class="field">
+          <label class="label" for="regName">Full name</label>
+          <input type="text" id="regName" name="name" class="input">
         </div>
-        <button type="submit" id="registerBtn" class="btn">Register</button>
-        <div id="regMsg" class="error"></div>
-      </form>
-      <p class="muted">Already registered? <a href="index.html" id="loginLink">Login</a></p>
-    </div>
+        <div class="field">
+          <label class="label" for="regEmail">College email</label>
+          <input type="email" id="regEmail" name="email" class="input" placeholder="you@college.edu">
+        </div>
+        <div class="field">
+          <label class="label" for="regPassword">Password</label>
+          <input type="password" id="regPassword" name="password" class="input">
+          <span class="help">At least 6 characters.</span>
+        </div>
+        <div class="field">
+          <label class="label" for="regBranch">Branch</label>
+          <select id="regBranch" name="branch" class="select">
+            <option value="">Select branch</option>
+            <option value="CSE">CSE</option>
+            <option value="IT">IT</option>
+            <option value="ECE">ECE</option>
+            <option value="MECH">MECH</option>
+          </select>
+        </div>
+        <div class="field span-all">
+          <label class="choice" for="regTerms">
+            <input type="checkbox" id="regTerms" name="terms">
+            I accept the terms and conditions
+          </label>
+        </div>
+      </div>
+      <div class="msg-slot"><div id="regMsg" class="error"></div></div>
+      <div class="spread" style="margin-top: 20px;">
+        <p class="muted">Already registered? <a href="index.html" id="loginLink">Log in</a></p>
+        <button type="submit" id="registerBtn" class="btn">Create account</button>
+      </div>
+    </form>
   </main>
   <script src="js/auth.js"></script>
 </body>

@@ -2,27 +2,33 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Company Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <title>Company profile | CampusHire</title>
 </head>
 <body>
-  <header><h1>Company Profile</h1></header>
-  <main>
-    <div class="card">
-      <h2 id="companyName">Loading...</h2>
-      <p><strong>Role:</strong> <span id="companyRole"></span></p>
-      <p><strong>Eligible branch:</strong> <span id="companyBranch"></span></p>
-      <p><strong>Package:</strong> <span id="companyPackage"></span> LPA</p>
-      <p><strong>Apply before:</strong> <span id="companyLastDate"></span></p>
-      <button class="btn" id="closeWindowBtn" onclick="window.close()">Close window</button>
-    </div>
+  <div class="backdrop"></div>
+  <main class="page">
+    <span class="brand">Campus<span>Hire</span></span>
+    <span class="eyebrow" style="margin-top: 40px;">Company profile</span>
+    <h1 class="display" id="companyName">Loading…</h1>
+    <dl class="facts">
+      <div class="fact"><dt>Hiring for</dt><dd id="companyRole"></dd></div>
+      <div class="fact"><dt>Eligible branch</dt><dd id="companyBranch"></dd></div>
+      <div class="fact"><dt>Package (LPA)</dt><dd id="companyPackage"></dd></div>
+      <div class="fact"><dt>Apply before</dt><dd id="companyLastDate"></dd></div>
+    </dl>
+    <button type="button" class="btn-ghost" id="closeWindowBtn" style="margin-top: 32px; min-height: 38px; padding: 0 16px; font-size: 14px;" onclick="window.close()">Close this window</button>
   </main>
   <script src="js/auth.js"></script>
   <script>
     const id = new URLSearchParams(location.search).get('driveId');
     api('/drives/' + id)
       .then(d => {
-        document.title = d.company + ' - Company Profile';
+        document.title = d.company + ' | Company profile';
         document.getElementById('companyName').textContent = d.company;
         document.getElementById('companyRole').textContent = d.roleTitle;
         document.getElementById('companyBranch').textContent = d.branch;

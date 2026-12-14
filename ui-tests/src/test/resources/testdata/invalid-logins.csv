@@ -1,0 +1,4 @@
+email,password,expectedError
+aarav@student.com,wrongPassword,Invalid email or password
+nobody@student.com,pass123,Invalid email or password
+admin@portal.com,ADMIN123,Invalid email or password

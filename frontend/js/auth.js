@@ -1,7 +1,11 @@
 // Shared helpers + login/register logic.
 // The browser keeps ONLY a random session token. Who the user is and what role they have
 // always comes from the server (GET /api/auth/me), which reads it from the database.
-const API = 'http://localhost:8080/api';
+// Local dev (localhost / 127.0.0.1) talks to the local backend; the deployed site talks to Render.
+// If you rename the Render service, change the production URL here.
+const API_LOCAL = 'http://localhost:8080/api';
+const API_PROD = 'https://campusportal-api.onrender.com/api';
+const API = ['localhost', '127.0.0.1'].includes(location.hostname) ? API_LOCAL : API_PROD;
 
 function getToken() {
   return localStorage.getItem('token');
@@ -38,7 +42,9 @@ async function requireRole(role) {
     return null;
   }
   const welcome = document.getElementById('welcomeUser');
-  if (welcome) welcome.textContent = 'Welcome, ' + user.name;
+  if (welcome) welcome.textContent = user.name;
+  const avatar = document.getElementById('userAvatar');
+  if (avatar) avatar.textContent = user.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const logout = document.getElementById('logoutBtn');
   if (logout) logout.addEventListener('click', async () => {
     try { await api('/auth/logout', { method: 'POST' }); } catch (e) { /* already logged out */ }

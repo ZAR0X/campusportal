@@ -1,9 +1,18 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="Placement Drive Portal UI Suite" verbose="1">
+<!-- Full regression suite (runs one test at a time). Browser: -Dbrowser=chrome|firefox|edge|safari -->
+<suite name="CampusHire full regression" verbose="1">
     <listeners>
-        <listener class-name="com.placement.tests.utils.ResultListener"/>
+        <listener class-name="com.placement.tests.listeners.SuiteListener"/>
+        <listener class-name="com.placement.tests.listeners.TestListener"/>
+        <listener class-name="com.placement.tests.listeners.CustomReporter"/>
     </listeners>
-    <test name="Login and Registration">
+
+    <!-- Parameterization using XML: read with @Parameters in the tests -->
+    <parameter name="registerBranch" value="IT"/>
+    <parameter name="adminEmail" value="admin@portal.com"/>
+    <parameter name="adminPassword" value="admin123"/>
+
+    <test name="Login and registration">
         <classes>
             <class name="com.placement.tests.tests.RegisterTest"/>
             <class name="com.placement.tests.tests.LoginTest"/>
@@ -14,9 +23,14 @@
             <class name="com.placement.tests.tests.DrivesTest"/>
         </classes>
     </test>
-    <test name="Apply and Withdraw">
+    <test name="Apply and withdraw">
         <classes>
             <class name="com.placement.tests.tests.ApplyWithdrawTest"/>
+        </classes>
+    </test>
+    <test name="Admin">
+        <classes>
+            <class name="com.placement.tests.tests.AdminTest"/>
         </classes>
     </test>
     <test name="Security">
@@ -24,9 +38,20 @@
             <class name="com.placement.tests.tests.SecurityTest"/>
         </classes>
     </test>
-    <test name="Admin">
+    <test name="Locators, browser commands and waits">
         <classes>
-            <class name="com.placement.tests.tests.AdminTest"/>
+            <class name="com.placement.tests.tests.LocatorsTest"/>
+            <class name="com.placement.tests.tests.BrowserCommandsTest"/>
+        </classes>
+    </test>
+    <test name="Practice widgets">
+        <classes>
+            <class name="com.placement.tests.tests.PracticeWidgetsTest"/>
+        </classes>
+    </test>
+    <test name="Self-healing locators">
+        <classes>
+            <class name="com.placement.tests.tests.SelfHealingTest"/>
         </classes>
     </test>
 </suite>

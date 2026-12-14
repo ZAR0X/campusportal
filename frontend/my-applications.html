@@ -2,32 +2,56 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>My Applications - Placement Drive Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <title>My applications | CampusHire</title>
 </head>
 <body>
-  <header>
-    <h1>Placement Drive Portal</h1>
-    <nav>
-      <span id="welcomeUser"></span>
-      <a href="drives.html" id="navDrives">Drives</a>
-      <a href="my-applications.html" id="navMyApps">My Applications</a>
-      <button id="logoutBtn">Logout</button>
-    </nav>
-  </header>
-  <main>
-    <div class="card">
-      <h2>My Applications</h2>
-      <div id="appsMsg" class="success"></div>
-      <table id="myAppsTable">
-        <thead>
-          <tr><th>Company</th><th>Role</th><th>Applied on</th><th>Status</th><th>Action</th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-      <p id="noApps" class="muted" style="display:none">You have not applied to any drive yet.</p>
+  <div class="backdrop"></div>
+  <div class="shell">
+    <aside class="sidebar" id="mainNav">
+      <div class="sidebar__top">
+        <a href="drives.html" class="sidebar__brand" id="navBrand"><span class="brand">Campus<span>Hire</span></span></a>
+        <span class="sidebar__scope">Student portal</span>
+      </div>
+      <nav class="nav__links" aria-label="Main">
+        <a href="drives.html" id="navDrives" class="nav__link"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 12h16"/></svg><span>Drives</span></a>
+        <a href="my-applications.html" id="navMyApps" class="nav__link active"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v3H8zM6 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1M8 12h8M8 16h5"/></svg><span>My applications</span></a>
+      </nav>
+      <div class="nav__user">
+        <span class="avatar" id="userAvatar" aria-hidden="true"></span>
+        <span class="nav__who">
+          <strong id="welcomeUser"></strong>
+          <span id="userRole">Student</span>
+        </span>
+        <button type="button" id="logoutBtn" class="logout"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M10 8l-4 4 4 4M6 12h10"/></svg><span>Log out</span></button>
+      </div>
+    </aside>
+    <div class="main">
+      <main class="page">
+        <span class="eyebrow">Placement season 2026–27</span>
+        <h1 class="display" id="myAppsHeading">My applications</h1>
+        <p class="lead">Track the status of every drive you applied to. You can withdraw an application here.</p>
+
+        <div class="msg-slot"><div id="appsMsg" class="success"></div></div>
+
+        <section class="panel" style="margin-top: 16px;">
+          <div class="table-wrap">
+            <table class="table" id="myAppsTable">
+              <thead>
+                <tr><th>Company</th><th>Role</th><th>Applied on</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="noApps" class="empty" style="display:none">You have not applied to any drive yet.</p>
+        </section>
+      </main>
     </div>
-  </main>
+  </div>
   <script src="js/auth.js"></script>
   <script src="js/applications.js"></script>
 </body>

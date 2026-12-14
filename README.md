@@ -34,10 +34,19 @@ CampusPortal/
    ```bash
    cd ui-tests
    export DB_PASSWORD='your-mysql-password'
-   mvn test
+   mvn test                                   # full regression (testng.xml)
    ```
-   Headless: `mvn test -Dheadless=true`. In Eclipse: right-click `testng.xml` → Run As → TestNG Suite (add `DB_PASSWORD` in the run configuration's Environment tab).
-   Results: `ui-tests/test-output/results.csv`, screenshots of failures in `ui-tests/test-output/screenshots/`, TestNG report in `ui-tests/target/surefire-reports/`.
+   | Command | What it runs |
+   |---|---|
+   | `mvn test -Dsuite=testng-smoke.xml` | only the `smoke` group |
+   | `mvn test -Dsuite=testng-parallel.xml` | 3 classes at a time, one browser each |
+   | `mvn test -Dsuite=testng-crossbrowser.xml` | Chrome and Safari side by side (`safaridriver --enable` once first) |
+   | `mvn test -Dsuite=testng-failure-demo.xml` | 2 tests that fail on purpose (screenshot + failure analysis) |
+   | `mvn test -Dbrowser=firefox` / `-Dheadless=true` | another browser / no window |
+
+   In Eclipse: right-click any `testng*.xml` → Run As → TestNG Suite (add `DB_PASSWORD` in the run configuration's Environment tab).
+
+   Outputs: `ui-tests/test-output/custom-report.html` (custom report), `results.csv` (every result + failure analysis), `screenshots/`, `healing-log.csv`; `ui-tests/logs/automation.log` (Log4j); TestNG default reports in `ui-tests/target/surefire-reports/` (`index.html`, `emailable-report.html`).
 
 ## Demo logins (seed.sql)
 | Role | Email | Password |
@@ -63,35 +72,94 @@ CampusPortal/
 | GET | /api/applications/drive/{driveId} | Applicants of a drive |
 | PUT | /api/applications/{id}/status | `{status: "SHORTLISTED"}` |
 
+## UI design
+Same design as the original React CampusHire: ivory background, one orange accent, General Sans + Instrument Serif fonts, split orange login, frosted sidebar with avatar and log out, white cards, quiet tables and status pills. Only the look changed; the pages do the same things as before.
+
 ## Pages and key element ids
 | Page | Ids used by tests |
 |---|---|
-| index.html (login) | loginEmail, loginPassword, loginBtn, loginError |
-| register.html | regName, regEmail, regPassword, regBranch (dropdown), regTerms (checkbox), registerBtn, regMsg |
-| drives.html | welcomeUser, branchFilter, companyFilter, drivesTable, drivesTableWrap (scrolls), applyBtn-&lt;driveId&gt;, jdBtn-&lt;driveId&gt;, companyLink-&lt;driveId&gt; (new window), quickLink-&lt;driveId&gt; (visible on hover only), jdFrame (iframe) |
-| my-applications.html | myAppsTable, withdrawBtn-&lt;appId&gt; (confirm alert), status-&lt;appId&gt;, appsMsg |
-| admin.html | driveCompany, driveRole, driveBranch, drivePackage, driveLastDate, driveDescription, addDriveBtn, adminMsg, adminDrivesTable, applicantDriveSelect, applicantsTable, shortlistBtn-&lt;appId&gt;, appStatus-&lt;appId&gt; |
+| index.html (login) | loginEmail, loginPassword (name=password), loginBtn, loginError, registerLink |
+| register.html | regName, regEmail (name=email), regPassword, regBranch (dropdown), regTerms (checkbox), registerBtn, regMsg |
+| sidebar (logged-in pages) | mainNav, navDrives, navMyApps, welcomeUser, userAvatar, userRole, logoutBtn |
+| drives.html | branchFilter, companyFilter, drivesTable, drivesTableWrap (scrolls), driveCount, driveRow-&lt;id&gt;, applyBtn-&lt;id&gt;, jdBtn-&lt;id&gt;, companyLink-&lt;id&gt; (new window), quickLink-&lt;id&gt; (visible on hover only), jdFrame (iframe), drivesMsg |
+| my-applications.html | myAppsTable, appRow-&lt;id&gt;, withdrawBtn-&lt;id&gt; (confirm alert), status-&lt;id&gt;, appsMsg, noApps |
+| admin.html | driveCompany, driveRole, driveBranch, drivePackage, driveLastDate, driveDescription, addDriveBtn, adminMsg, adminDrivesTable, applicantDriveSelect, applicantsTable, shortlistBtn-&lt;id&gt;, appStatus-&lt;id&gt; |
 | jd.html (in iframe) | jdTitle, jdDescription |
-| company.html (new window) | companyName |
+| company.html (new window) | companyName, companyRole, companyBranch, companyPackage, companyLastDate |
 
-## Test cases (ui-tests/testng.xml)
-| ID | Test method | Selenium topics |
+## Test framework (ui-tests)
+Hybrid framework: Page Object Model + data-driven + reusable utilities, Maven + TestNG.
+```
+src/test/java/com/placement/tests/
+├── base/BaseTest            browser per test (@BeforeMethod/@AfterMethod), @Parameters("browser")
+├── driver/                  DriverFactory (chrome/firefox/edge/safari), DriverManager (ThreadLocal, for parallel runs)
+├── pages/                   page objects with PageFactory @FindBy: BasePage, AppShellPage (sidebar),
+│                            LoginPage, RegisterPage, DrivesPage, JobDescriptionFrame, CompanyPage,
+│                            MyApplicationsPage, AdminPage
+├── listeners/               TestListener (ITestListener), SuiteListener (ISuiteListener),
+│                            RetryAnalyzer (IRetryAnalyzer), CustomReporter (IReporter)
+├── utils/                   Config, DBUtil (JDBC), WaitUtils (fluent + smart waits), JsUtils, CsvDataReader,
+│                            ScreenshotUtil, SelfHealingLocator, FailureAnalyzer
+└── tests/                   one class per area (below)
+src/test/resources/          config.properties (object repository / settings), log4j2.xml,
+                             testdata/invalid-logins.csv, practice/widgets.html
+```
+
+### Test cases
+| ID | Test | Main topics |
 |---|---|---|
-| TC01 | RegisterTest.tc01_registerNewStudent | id/name/CSS locators, Select, checkbox, DB check |
-| TC02 | LoginTest.tc02_validStudentLogin | sendKeys, click, explicit wait, getText |
+| TC01 | RegisterTest.tc01_registerNewStudent | XML parameter, Select, checkbox, DB check, hashed password |
+| TC02 | LoginTest.tc02_validStudentLogin | page objects, explicit wait, getText |
 | TC03 | LoginTest.tc03_wrongPasswordShowsError | error message, URL check |
-| TC04 | DrivesTest.tc04_drivesTableLoads | web table traversal (XPath), row count vs DB |
-| TC05 | DrivesTest.tc05_filterByBranch | Select dropdown, wait for dynamic rows |
-| TC06 | ApplyWithdrawTest.tc06_applyToDrive | linkText, relative XPath, DB join check |
-| TC07 | ApplyWithdrawTest.tc07_withdrawApplication | JS confirm alert, invisibility wait, DB check |
-| TC08 | DrivesTest.tc08_viewJobDescriptionInIframe | switchTo().frame / defaultContent |
-| TC09 | DrivesTest.tc09_companyProfileInNewWindow | window handles, close, switch back |
-| TC10 | AdminTest.tc10_adminAddsDrive | form handling, JavascriptExecutor, explicit wait |
-| TC11 | AdminTest.tc11_adminShortlistsApplicant | dynamic rows with XPath/CSS, DB check |
-| TC12 | DrivesTest.tc12_hoverAndScroll | Actions hover, JavascriptExecutor scroll |
-| SEC | SecurityTest (4 tests) | student blocked from admin page, fake token rejected, logout deletes session row, other-branch drive not applyable |
+| TC04 | DrivesTest.tc04_drivesTableLoads | header, row and column traversal, cell by dynamic XPath, DB count |
+| TC05 | DrivesTest.tc05_filterByBranch | DataProvider (4 branches), Select, wait for dynamic rows |
+| TC06 | ApplyWithdrawTest.tc06_applyToDrive | linkText navigation, XPath axis, DB JOIN check |
+| TC07 | ApplyWithdrawTest.tc07_withdrawApplication | confirm alert accept, dependsOnMethods, DB check |
+| TC08 | DrivesTest.tc08_viewJobDescriptionInIframe | frame by WebElement, by name, parentFrame |
+| TC09 | DrivesTest.tc09_companyProfileInNewWindow | window handles, soft assertions |
+| TC10 | AdminTest.tc10_adminAddsDrive | form handling, JS setValue, explicit wait, DB check |
+| TC11 | AdminTest.tc11_adminShortlistsApplicant | dynamic XPath with predicate, RetryAnalyzer, DB check |
+| TC12 | DrivesTest.tc12_hoverAndScroll | Actions hover, JS scroll of table and page |
+| | LoginTest (3 more) | CSV DataProvider, keyboard-only login (Actions TAB/ENTER), getAttribute/clear, invocationCount |
+| | RegisterTest (2 more) | terms validation, every Select method |
+| | DrivesTest (3 more) | company filter, WindowType.TAB, JS click on a hidden link, frame by index |
+| | ApplyWithdrawTest.withdrawCancelKeepsApplication | alert dismiss, priority |
+| | SecurityTest (4) | role from server, fake token, logout deletes session, branch eligibility |
+| | LocatorsTest (5) | id, name, className, tagName, linkText, partialLinkText, absolute vs relative XPath, axes, dynamic XPath, CSS |
+| | BrowserCommandsTest (5) | navigate to/back/forward/refresh, title, page source, window size/position, implicit/explicit/fluent waits |
+| | PracticeWidgetsTest (9) | drag and drop, multi-select, static table, alert + prompt, double/right click, SHIFT key, nested frames, hidden element |
+| | SelfHealingTest (2) | self-healing locator |
+| | DeliberateFailureTest (2) | failure screenshots and analysis (failure-demo suite only) |
 
-TC01 also checks that the stored password is a BCrypt hash, not the plain text.
+`PracticeWidgetsTest` uses a small page inside the test project, because the portal itself has no drag and drop, multi-select or prompt. Nothing was added to the app for it.
+
+### Selenium / TestNG syllabus coverage
+| Syllabus topic | Where |
+|---|---|
+| Selenium setup | `pom.xml` (selenium-java, testng, mysql, log4j); Selenium Manager downloads drivers |
+| WebDriver basics: launch, navigation, browser commands | BaseTest, BrowserCommandsTest |
+| Locators: ID, Name, ClassName, TagName, LinkText, XPath, CSS | LocatorsTest, every page object |
+| XPath and CSS: absolute vs relative, axes, dynamic XPath | LocatorsTest, DrivesPage.cell, AdminPage, MyApplicationsPage |
+| WebElement actions: click, sendKeys, clear, getText, getAttribute | BasePage.type, LoginTest.loginFormElements |
+| Buttons, text boxes, checkboxes, radio buttons, dropdowns | Register, admin and drives forms (no radio buttons in the app) |
+| Dropdowns: Select methods, single vs multi-select | RegisterTest.branchDropdownSelectMethods, PracticeWidgetsTest.multiSelectDropdown |
+| Waits: implicit, explicit, fluent | BrowserCommandsTest, WaitUtils |
+| Alerts, frames, windows | ApplyWithdrawTest (confirm), PracticeWidgetsTest (alert, prompt, nested frames), DrivesTest (iframe, new window, new tab) |
+| Actions: mouse and keyboard, drag and drop | DrivesTest hover, LoginTest keyboard, PracticeWidgetsTest drag/double/right click/SHIFT |
+| JavaScriptExecutor: scroll, JS click, hidden elements | JsUtils, DrivesTest.tc12 / jsClickOnHiddenQuickLink, AdminPage date |
+| Web tables: static and dynamic, rows and columns | DrivesPage, PracticeWidgetsTest.staticTableTraversal |
+| TestNG annotations | @Test, @BeforeMethod, @AfterMethod, @BeforeClass, @AfterClass across the tests |
+| Assertions: hard and soft | Assert everywhere, SoftAssert in tc09 |
+| Priority, invocationCount, dependsOnMethods, groups | LoginTest, ApplyWithdrawTest, groups smoke/regression/db/security/widgets/ai |
+| DataProvider, XML parameters | LoginTest (CSV), DrivesTest.tc05, RegisterTest/AdminTest `@Parameters` |
+| Parallel execution | testng-parallel.xml (classes), testng-crossbrowser.xml (tests), ThreadLocal driver |
+| Reporting: default and custom | target/surefire-reports, CustomReporter, `Reporter.log` |
+| Framework design, POM, PageFactory | pages/, base/, utils/ |
+| Maven integration | surefire plugin, `-Dsuite`, `-Dbrowser`, `-Dheadless` |
+| Logging (Log4j) | log4j2.xml, logs/automation.log, logger in every class |
+| Screenshots and failure handling, listeners | TestListener, SuiteListener, RetryAnalyzer, ScreenshotUtil |
+| Cross-browser | DriverFactory, testng-crossbrowser.xml |
+| AI integration | SelfHealingLocator (self-healing + learned locators), WaitUtils.waitForStableRowCount (intelligent wait), FailureAnalyzer (failure classification in the reports). These are rule-based, not a trained model. AI-assisted test generation and test optimization are not implemented. |
 
 ### Why the UI tests need the DB password
 The test plan asks to verify results directly in MySQL (TC01 user row, TC04 row count, TC06/TC07 application row, TC10 new drive, TC11 status, session rows). The tests open a JDBC connection for that, and also use it to put data back before a re-run (TC06 deletes its old application, TC11 resets the status). No password is stored in the project: it is read from `DB_PASSWORD`.

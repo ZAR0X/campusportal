@@ -1,69 +1,64 @@
 package com.placement.tests.base;
 
+import com.placement.tests.driver.DriverFactory;
+import com.placement.tests.driver.DriverManager;
+import com.placement.tests.pages.DrivesPage;
+import com.placement.tests.pages.LoginPage;
 import com.placement.tests.utils.Config;
-import org.openqa.selenium.By;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
 
 import java.time.Duration;
 
-/** Launches Chrome before each test and closes it after. Run headless with -Dheadless=true. */
+/**
+ * Every test class extends this. Before each test it opens a fresh browser,
+ * after each test it closes it. The browser comes from testng.xml (<parameter name="browser">)
+ * or from -Dbrowser=..., default chrome.
+ */
 public class BaseTest {
 
-    protected WebDriver driver;
-    protected WebDriverWait wait;
+    protected final Logger log = LogManager.getLogger(getClass());
     protected final String baseUrl = Config.get("baseUrl");
 
-    @BeforeMethod
-    public void setUp() {
-        ChromeOptions options = new ChromeOptions();
-        if (Boolean.parseBoolean(System.getProperty("headless", "false"))) {
-            options.addArguments("--headless=new", "--window-size=1366,900");
-        }
-        driver = new ChromeDriver(options);   // Selenium Manager downloads the driver
+    @Parameters("browser")
+    @BeforeMethod(alwaysRun = true)
+    public void setUp(@Optional("") String xmlBrowser) {
+        String browser = xmlBrowser.isBlank() ? System.getProperty("browser", "chrome") : xmlBrowser;
+        boolean headless = Boolean.parseBoolean(System.getProperty("headless", "false"));
+        log.debug("Launching {} (headless={})", browser, headless);
+        WebDriver driver = DriverFactory.create(browser, headless);
         driver.manage().window().maximize();
-        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
+        // No implicit wait by default: the framework uses explicit waits (mixing both gives odd timings).
+        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+        DriverManager.set(driver);
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void tearDown() {
-        if (driver != null) driver.quit();
+        DriverManager.quit();
     }
 
-    public WebDriver getDriver() {
-        return driver;
+    protected WebDriver driver() {
+        return DriverManager.get();
     }
 
-    /** Opens a page of the frontend, e.g. open("drives.html"). */
-    protected void open(String page) {
-        driver.get(baseUrl + "/" + page);
+    protected WebDriverWait explicitWait() {
+        return new WebDriverWait(driver(), Duration.ofSeconds(Config.timeout()));
     }
 
-    /** Logs in through the UI and waits for the landing page. */
-    protected void login(String email, String password) {
-        open("index.html");
-        driver.findElement(By.id("loginEmail")).sendKeys(email);
-        driver.findElement(By.id("loginPassword")).sendKeys(password);
-        driver.findElement(By.id("loginBtn")).click();
+    protected LoginPage openLogin() {
+        return new LoginPage(driver()).open();
     }
 
-    protected void loginAsStudent() {
-        login(Config.get("student.email"), Config.get("student.password"));
-        wait.until(ExpectedConditions.urlContains("drives.html"));
-    }
-
-    protected void loginAsAdmin() {
-        login(Config.get("admin.email"), Config.get("admin.password"));
-        wait.until(ExpectedConditions.urlContains("admin.html"));
-    }
-
-    /** Waits until the table body has at least one row (data comes from the API). */
-    protected void waitForRows(String tableId) {
-        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("#" + tableId + " tbody tr")));
+    protected DrivesPage loginAsStudent() {
+        openLogin().loginAs(Config.get("student.email"), Config.get("student.password"));
+        return new DrivesPage(driver()).waitUntilLoaded();
     }
 }

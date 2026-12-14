@@ -8,8 +8,8 @@ async function loadMyApplications() {
       <td class="company">${escapeHtml(a.drive.company)}</td>
       <td class="role">${escapeHtml(a.drive.roleTitle)}</td>
       <td>${a.appliedOn}</td>
-      <td class="status status-${a.status}" id="status-${a.id}">${a.status}</td>
-      <td><button class="btn small danger" id="withdrawBtn-${a.id}" onclick="withdraw(${a.id})">Withdraw</button></td>
+      <td class="status status-${a.status}" id="status-${a.id}"><span class="badge">${a.status}</span></td>
+      <td><button class="btn-ghost btn-ghost--danger" id="withdrawBtn-${a.id}" onclick="withdraw(${a.id})">Withdraw</button></td>
     </tr>`).join('');
   document.getElementById('noApps').style.display = apps.length ? 'none' : 'block';
 }

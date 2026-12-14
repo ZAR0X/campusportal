@@ -1,64 +1,57 @@
 package com.placement.tests.tests;
 
 import com.placement.tests.base.BaseTest;
+import com.placement.tests.pages.AdminPage;
 import com.placement.tests.utils.DBUtil;
-import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.Select;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Parameters;
+import org.testng.annotations.Optional;
 import org.testng.annotations.Test;
 
 public class AdminTest extends BaseTest {
 
-    private static final int PRIYA_INFOSYS_APP_ID = 1;   // seeded application
+    private static final String PRIYA_INFOSYS_APP_ID = "1";   // seeded application
+    private String adminEmail;
+    private String adminPassword;
 
-    @BeforeClass
-    public void resetSeededApplication() {
+    // Admin login comes from testng.xml parameters
+    @Parameters({"adminEmail", "adminPassword"})
+    @BeforeClass(alwaysRun = true)
+    public void setUpData(@Optional("admin@portal.com") String email, @Optional("admin123") String password) {
+        adminEmail = email;
+        adminPassword = password;
         DBUtil.update("UPDATE applications SET status = 'APPLIED' WHERE id = ?", PRIYA_INFOSYS_APP_ID);
     }
 
-    // TC10: admin adds a drive -> appears in the drives table (explicit wait)
-    @Test
+    private AdminPage loginAsAdmin() {
+        openLogin().loginAs(adminEmail, adminPassword);
+        return new AdminPage(driver()).waitUntilLoaded();
+    }
+
+    // TC10: admin adds a drive -> appears in the drives table (explicit wait) and in the DB
+    @Test(groups = {"smoke", "regression", "db"})
     public void tc10_adminAddsDrive() {
         String company = "Zoho " + System.currentTimeMillis();
-        loginAsAdmin();
+        AdminPage admin = loginAsAdmin();
+        Assert.assertEquals(admin.userRole(), "Placement officer");
 
-        driver.findElement(By.id("driveCompany")).sendKeys(company);
-        driver.findElement(By.id("driveRole")).sendKeys("QA Engineer");
-        new Select(driver.findElement(By.id("driveBranch"))).selectByValue("CSE");
-        driver.findElement(By.id("drivePackage")).sendKeys("8.5");
-        // Set the date with JavaScript (date inputs differ between browsers/locales)
-        WebElement date = driver.findElement(By.id("driveLastDate"));
-        ((JavascriptExecutor) driver).executeScript("arguments[0].value = '2027-04-30';", date);
-        driver.findElement(By.id("driveDescription")).sendKeys("Manual and automation testing with Selenium.");
-        driver.findElement(By.id("addDriveBtn")).click();
-
-        wait.until(ExpectedConditions.textToBe(By.id("adminMsg"), "Drive added successfully"));
-        WebElement cell = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//table[@id='adminDrivesTable']//td[text()='" + company + "']")));
-        Assert.assertTrue(cell.isDisplayed());
-
+        admin.addDrive(company, "QA Engineer", "CSE", "8.5", "2027-04-30",
+                "Manual and automation testing with Selenium.");
+        Assert.assertEquals(admin.message(), "Drive added successfully");
+        Assert.assertTrue(admin.waitForDriveRow(company).isDisplayed());
         Assert.assertEquals(DBUtil.count("SELECT COUNT(*) FROM drives WHERE company = ? AND package_lpa = 8.5", company), 1);
     }
 
-    // TC11: admin views applicants and shortlists one -> SHORTLISTED
-    @Test
+    // TC11: admin views applicants and shortlists one -> SHORTLISTED in UI and DB
+    @Test(groups = {"smoke", "regression", "db"}, retryAnalyzer = com.placement.tests.listeners.RetryAnalyzer.class)
     public void tc11_adminShortlistsApplicant() {
-        loginAsAdmin();
-        wait.until(ExpectedConditions.presenceOfElementLocated(
-                By.cssSelector("#applicantDriveSelect option[value='2']")));
-        new Select(driver.findElement(By.id("applicantDriveSelect"))).selectByValue("2");   // Infosys
+        AdminPage admin = loginAsAdmin();
+        admin.showApplicantsFor("2");   // Infosys
+        Assert.assertEquals(admin.applicantStatus("Priya Nair"), "APPLIED");
 
-        WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//table[@id='applicantsTable']//tr[td[@class='student' and text()='Priya Nair']]")));
-        Assert.assertEquals(row.findElement(By.cssSelector("td.status")).getText(), "APPLIED");
-
-        driver.findElement(By.id("shortlistBtn-" + PRIYA_INFOSYS_APP_ID)).click();
-        wait.until(ExpectedConditions.textToBe(By.id("appStatus-" + PRIYA_INFOSYS_APP_ID), "SHORTLISTED"));
-
+        admin.shortlist(PRIYA_INFOSYS_APP_ID);
+        Assert.assertEquals(admin.applicantStatus("Priya Nair"), "SHORTLISTED");
         Assert.assertEquals(DBUtil.value("SELECT status FROM applications WHERE id = ?", PRIYA_INFOSYS_APP_ID),
                 "SHORTLISTED");
     }

@@ -1,58 +1,50 @@
 package com.placement.tests.tests;
 
 import com.placement.tests.base.BaseTest;
-import com.placement.tests.utils.Config;
+import com.placement.tests.pages.DrivesPage;
 import com.placement.tests.utils.DBUtil;
-import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
+import com.placement.tests.utils.JsUtils;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-/** Checks that the role and the session are decided by the server/database, not the browser. */
+/** The role and the session are decided by the server and the database, not the browser. */
 public class SecurityTest extends BaseTest {
 
-    // A student who types admin.html in the address bar is sent back to the drives page
-    @Test
+    @Test(groups = {"security", "regression"})
     public void studentCannotOpenAdminPage() {
         loginAsStudent();
-        open("admin.html");
-        wait.until(ExpectedConditions.urlContains("drives.html"));
-        Assert.assertTrue(driver.getCurrentUrl().contains("drives.html"));
+        driver().navigate().to(baseUrl + "/admin.html");
+        explicitWait().until(ExpectedConditions.urlContains("drives.html"));
+        Assert.assertTrue(driver().getCurrentUrl().contains("drives.html"));
     }
 
-    // A made-up token in localStorage is rejected by the server -> back to login
-    @Test
+    @Test(groups = {"security", "regression"})
     public void fakeTokenIsRejected() {
-        open("index.html");
-        ((JavascriptExecutor) driver).executeScript("localStorage.setItem('token', 'fake-token-123');");
-        open("drives.html");
-        wait.until(ExpectedConditions.urlContains("index.html"));
-        Assert.assertNull(((JavascriptExecutor) driver).executeScript("return localStorage.getItem('token');"),
-                "Invalid token should be cleared");
+        openLogin();
+        JsUtils.setLocalStorage(driver(), "token", "fake-token-123");
+        driver().get(baseUrl + "/drives.html");
+        explicitWait().until(ExpectedConditions.urlContains("index.html"));
+        Assert.assertNull(JsUtils.localStorage(driver(), "token"), "Invalid token should be cleared");
     }
 
-    // Logout deletes the session row from the database
-    @Test
+    @Test(groups = {"security", "regression", "db"})
     public void logoutDeletesSessionInDatabase() {
-        loginAsStudent();
-        String token = (String) ((JavascriptExecutor) driver).executeScript("return localStorage.getItem('token');");
+        DrivesPage drives = loginAsStudent();
+        String token = JsUtils.localStorage(driver(), "token");
         Assert.assertEquals(DBUtil.count("SELECT COUNT(*) FROM sessions WHERE token = ?", token), 1);
 
-        wait.until(ExpectedConditions.textToBe(By.id("welcomeUser"), "Welcome, " + Config.get("student.name")));
-        driver.findElement(By.id("logoutBtn")).click();
-        wait.until(ExpectedConditions.urlContains("index.html"));
+        drives.logout();
         Assert.assertEquals(DBUtil.count("SELECT COUNT(*) FROM sessions WHERE token = ?", token), 0);
     }
 
     // Aarav is CSE, Infosys (drive 2) is for IT -> Apply is disabled
-    @Test
+    @Test(groups = {"security", "regression"})
     public void studentCannotApplyToOtherBranch() {
-        loginAsStudent();
-        waitForRows("drivesTable");
-        WebElement button = driver.findElement(By.id("applyBtn-2"));
+        WebElement button = loginAsStudent().applyButton(2);
         Assert.assertEquals(button.getText(), "Not eligible");
         Assert.assertFalse(button.isEnabled());
+        Assert.assertEquals(button.getAttribute("title"), "Open to IT only");
     }
 }

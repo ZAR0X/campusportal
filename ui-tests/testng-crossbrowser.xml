@@ -1,0 +1,34 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Cross-browser: the same tests once per browser, the <test> blocks run in parallel.
+     Safari: run "safaridriver --enable" once. Firefox / Edge: install them, then un-comment. -->
+<suite name="CampusHire cross-browser" parallel="tests" thread-count="2" verbose="1">
+    <listeners>
+        <listener class-name="com.placement.tests.listeners.SuiteListener"/>
+        <listener class-name="com.placement.tests.listeners.TestListener"/>
+        <listener class-name="com.placement.tests.listeners.CustomReporter"/>
+    </listeners>
+    <test name="Chrome">
+        <parameter name="browser" value="chrome"/>
+        <classes>
+            <class name="com.placement.tests.tests.LoginTest"/>
+            <class name="com.placement.tests.tests.LocatorsTest"/>
+        </classes>
+    </test>
+    <test name="Safari">
+        <parameter name="browser" value="safari"/>
+        <classes>
+            <class name="com.placement.tests.tests.LoginTest"/>
+            <class name="com.placement.tests.tests.LocatorsTest"/>
+        </classes>
+    </test>
+    <!--
+    <test name="Firefox">
+        <parameter name="browser" value="firefox"/>
+        <classes><class name="com.placement.tests.tests.LoginTest"/></classes>
+    </test>
+    <test name="Edge">
+        <parameter name="browser" value="edge"/>
+        <classes><class name="com.placement.tests.tests.LoginTest"/></classes>
+    </test>
+    -->
+</suite>

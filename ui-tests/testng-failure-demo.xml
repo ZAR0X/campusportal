@@ -1,0 +1,14 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Deliberately failing tests for the demo: screenshot, failure analysis, report -->
+<suite name="CampusHire failure demo" verbose="1">
+    <listeners>
+        <listener class-name="com.placement.tests.listeners.SuiteListener"/>
+        <listener class-name="com.placement.tests.listeners.TestListener"/>
+        <listener class-name="com.placement.tests.listeners.CustomReporter"/>
+    </listeners>
+    <test name="Failure demo">
+        <classes>
+            <class name="com.placement.tests.tests.DeliberateFailureTest"/>
+        </classes>
+    </test>
+</suite>

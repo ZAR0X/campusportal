@@ -23,6 +23,10 @@ public final class Config {
         return System.getProperty(key, PROPS.getProperty(key));
     }
 
+    public static int timeout() {
+        return Integer.parseInt(get("timeout"));
+    }
+
     public static String dbPassword() {
         String pw = System.getProperty("db.password", System.getenv("DB_PASSWORD"));
         if (pw == null) throw new IllegalStateException("Set the DB_PASSWORD environment variable");

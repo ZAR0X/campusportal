@@ -2,57 +2,81 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Drives - Placement Drive Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <title>Drives | CampusHire</title>
 </head>
 <body>
-  <header>
-    <h1>Placement Drive Portal</h1>
-    <nav>
-      <span id="welcomeUser"></span>
-      <a href="drives.html" id="navDrives">Drives</a>
-      <a href="my-applications.html" id="navMyApps">My Applications</a>
-      <button id="logoutBtn">Logout</button>
-    </nav>
-  </header>
-  <main>
-    <div class="card">
-      <h2>Placement Drives</h2>
-      <div class="inline">
-        <div>
-          <label for="branchFilter">Branch</label>
-          <select id="branchFilter">
-            <option value="">All branches</option>
-            <option value="CSE">CSE</option>
-            <option value="IT">IT</option>
-            <option value="ECE">ECE</option>
-            <option value="MECH">MECH</option>
-          </select>
-        </div>
-        <div>
-          <label for="companyFilter">Company</label>
-          <select id="companyFilter">
-            <option value="">All companies</option>
-          </select>
-        </div>
+  <div class="backdrop"></div>
+  <div class="shell">
+    <aside class="sidebar" id="mainNav">
+      <div class="sidebar__top">
+        <a href="drives.html" class="sidebar__brand" id="navBrand"><span class="brand">Campus<span>Hire</span></span></a>
+        <span class="sidebar__scope">Student portal</span>
       </div>
-      <div id="drivesMsg" class="success"></div>
-      <div class="table-wrap" id="drivesTableWrap">
-        <table id="drivesTable">
-          <thead>
-            <tr><th>Company</th><th>Role</th><th>Branch</th><th>Package (LPA)</th><th>Last date</th><th>Actions</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+      <nav class="nav__links" aria-label="Main">
+        <a href="drives.html" id="navDrives" class="nav__link active"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 12h16"/></svg><span>Drives</span></a>
+        <a href="my-applications.html" id="navMyApps" class="nav__link"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v3H8zM6 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1M8 12h8M8 16h5"/></svg><span>My applications</span></a>
+      </nav>
+      <div class="nav__user">
+        <span class="avatar" id="userAvatar" aria-hidden="true"></span>
+        <span class="nav__who">
+          <strong id="welcomeUser"></strong>
+          <span id="userRole">Student</span>
+        </span>
+        <button type="button" id="logoutBtn" class="logout"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M10 8l-4 4 4 4M6 12h10"/></svg><span>Log out</span></button>
       </div>
-      <p class="muted">Rows loaded: <span id="driveCount">0</span></p>
+    </aside>
+    <div class="main">
+      <main class="page">
+        <span class="eyebrow">Placement season 2026–27</span>
+        <h1 class="display" id="drivesHeading">Open drives</h1>
+        <p class="lead">Filter by branch or company. Hover a row for a quick view of the job description.</p>
+
+        <div class="filters panel" id="driveFilters">
+          <div class="field">
+            <label class="label" for="branchFilter">Branch</label>
+            <select id="branchFilter" class="select">
+              <option value="">All branches</option>
+              <option value="CSE">CSE</option>
+              <option value="IT">IT</option>
+              <option value="ECE">ECE</option>
+              <option value="MECH">MECH</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="companyFilter">Company</label>
+            <select id="companyFilter" class="select">
+              <option value="">All companies</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="msg-slot"><div id="drivesMsg" class="success"></div></div>
+
+        <section class="panel" style="margin-top: 16px;">
+          <div class="table-wrap table-wrap--scroll" id="drivesTableWrap">
+            <table class="table" id="drivesTable">
+              <thead>
+                <tr><th>Company</th><th>Role</th><th>Branch</th><th>Package (LPA)</th><th>Last date</th><th>Actions</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="pager"><span>Showing <span id="driveCount">0</span> drives</span></div>
+        </section>
+
+        <section class="panel section">
+          <h2 class="h2" style="margin-bottom: 4px;">Job description</h2>
+          <p class="muted small" style="margin-bottom: 12px;">Click "View JD" on a drive to load its description here.</p>
+          <iframe id="jdFrame" name="jdFrame" class="jd-frame" src="jd.html" title="Job description"></iframe>
+        </section>
+      </main>
     </div>
-    <div class="card">
-      <h3>Job Description</h3>
-      <p class="muted">Click "View JD" on a drive to load its description below.</p>
-      <iframe id="jdFrame" name="jdFrame" src="jd.html"></iframe>
-    </div>
-  </main>
+  </div>
   <script src="js/auth.js"></script>
   <script src="js/drives.js"></script>
 </body>

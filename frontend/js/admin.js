@@ -25,10 +25,10 @@ async function loadApplicants() {
       <td>${escapeHtml(a.user.email)}</td>
       <td>${escapeHtml(a.user.branch)}</td>
       <td>${a.appliedOn}</td>
-      <td class="status status-${a.status}" id="appStatus-${a.id}">${a.status}</td>
+      <td class="status status-${a.status}" id="appStatus-${a.id}"><span class="badge">${a.status}</span></td>
       <td>${a.status === 'APPLIED'
-        ? `<button class="btn small ok" id="shortlistBtn-${a.id}" onclick="shortlist(${a.id})">Shortlist</button>`
-        : '-'}</td>
+        ? `<button class="btn-ghost btn-ghost--ok" id="shortlistBtn-${a.id}" onclick="shortlist(${a.id})">Shortlist</button>`
+        : '<span class="muted">—</span>'}</td>
     </tr>`).join('')
     : '<tr><td colspan="6" class="muted" id="noApplicants">No applicants yet</td></tr>';
 }

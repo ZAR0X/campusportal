@@ -7,7 +7,7 @@
     <groupId>com.placement</groupId>
     <artifactId>ui-tests</artifactId>
     <version>1.0.0</version>
-    <name>Placement Drive Portal UI Tests</name>
+    <name>CampusHire Placement Portal UI Tests</name>
 
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
@@ -15,6 +15,12 @@
         <selenium.version>4.55.0</selenium.version>
         <testng.version>7.12.0</testng.version>
         <mysql.version>9.3.0</mysql.version>
+        <log4j.version>2.25.2</log4j.version>
+        <!-- Which suite to run: mvn test -Dsuite=testng-parallel.xml -->
+        <suite>testng.xml</suite>
+        <!-- Which browser: mvn test -Dbrowser=firefox  (chrome, firefox, edge, safari) -->
+        <browser>chrome</browser>
+        <headless>false</headless>
     </properties>
 
     <dependencies>
@@ -36,6 +42,12 @@
             <version>${mysql.version}</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <version>${log4j.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -46,8 +58,12 @@
                 <version>3.6.1</version>
                 <configuration>
                     <suiteXmlFiles>
-                        <suiteXmlFile>testng.xml</suiteXmlFile>
+                        <suiteXmlFile>${suite}</suiteXmlFile>
                     </suiteXmlFiles>
+                    <systemPropertyVariables>
+                        <browser>${browser}</browser>
+                        <headless>${headless}</headless>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>

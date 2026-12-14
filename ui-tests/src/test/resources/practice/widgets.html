@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!-- Practice page for Selenium topics the portal itself does not need
+     (drag and drop, multi-select, static table, alert/prompt, double/right click, nested frames).
+     It belongs to the test project only and is opened from the file system. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Selenium practice widgets</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f8f6f1; color: #161614; padding: 24px; }
+    section { background: #fff; border: 1px solid #e7e2d8; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; }
+    #draggable { width: 110px; height: 50px; background: #ff5900; border-radius: 8px; display: grid; place-items: center; cursor: grab; position: relative; user-select: none; }
+    #dropzone { width: 220px; height: 90px; border: 2px dashed #d8d2c6; border-radius: 12px; display: grid; place-items: center; margin-top: 16px; }
+    #dropzone.dropped { border-color: #1f7a4d; background: #effaf3; }
+    table { border-collapse: collapse; } td, th { border: 1px solid #e7e2d8; padding: 6px 12px; }
+    #hiddenText { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Selenium practice widgets</h1>
+
+  <section>
+    <h2>Drag and drop</h2>
+    <div id="draggable">Drag me</div>
+    <div id="dropzone">Drop here</div>
+  </section>
+
+  <section>
+    <h2>Multi-select</h2>
+    <select id="skills" multiple size="5">
+      <option value="java">Java</option>
+      <option value="selenium">Selenium</option>
+      <option value="sql">SQL</option>
+      <option value="testng">TestNG</option>
+      <option value="git">Git</option>
+    </select>
+  </section>
+
+  <section>
+    <h2>Static table</h2>
+    <table id="staticTable">
+      <thead><tr><th>Name</th><th>Branch</th><th>CGPA</th></tr></thead>
+      <tbody>
+        <tr><td>Aarav</td><td>CSE</td><td>8.4</td></tr>
+        <tr><td>Priya</td><td>IT</td><td>9.1</td></tr>
+        <tr><td>Rohan</td><td>ECE</td><td>7.6</td></tr>
+        <tr><td>Meera</td><td>MECH</td><td>8.9</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Alerts and mouse</h2>
+    <button id="alertBtn" onclick="alert('Hello from a simple alert')">Simple alert</button>
+    <button id="promptBtn" onclick="document.getElementById('promptResult').textContent = 'You typed: ' + prompt('Your name?')">Prompt</button>
+    <span id="promptResult"></span>
+    <p>
+      <button id="dblClickBtn" ondblclick="document.getElementById('mouseResult').textContent='Double clicked'">Double click me</button>
+      <button id="rightClickBtn" oncontextmenu="event.preventDefault(); document.getElementById('mouseResult').textContent='Right clicked'">Right click me</button>
+      <span id="mouseResult"></span>
+    </p>
+    <input id="keysInput" placeholder="Keyboard events">
+    <p id="hiddenText">Text hidden with display:none</p>
+  </section>
+
+  <section>
+    <h2>Nested frames</h2>
+    <iframe id="outerFrame" height="140" srcdoc="<h4 id='outerTitle'>Outer frame</h4><iframe id='innerFrame' height='60' srcdoc=&quot;<p id='innerText'>Inner frame</p>&quot;></iframe>"></iframe>
+  </section>
+
+  <script>
+    // Mouse-event drag and drop, so Selenium's Actions class can drive it.
+    const box = document.getElementById('draggable');
+    const zone = document.getElementById('dropzone');
+    let dragging = false, startX = 0, startY = 0;
+    box.addEventListener('mousedown', e => { dragging = true; startX = e.clientX; startY = e.clientY; });
+    document.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      box.style.left = (e.clientX - startX) + 'px';
+      box.style.top = (e.clientY - startY) + 'px';
+    });
+    document.addEventListener('mouseup', e => {
+      if (!dragging) return;
+      dragging = false;
+      const r = zone.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+        zone.textContent = 'Dropped!';
+        zone.classList.add('dropped');
+      }
+    });
+  </script>
+</body>
+</html>

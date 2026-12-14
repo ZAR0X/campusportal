@@ -34,14 +34,16 @@ async function loadDrives() {
       <td class="package">${d.packageLpa}</td>
       <td class="lastDate">${d.lastDate}</td>
       <td>
+        <div class="actions">
         ${appliedDriveIds.has(d.id)
-          ? `<button class="btn small" id="applyBtn-${d.id}" disabled>Applied</button>`
+          ? `<button class="btn btn--sm" id="applyBtn-${d.id}" disabled>Applied</button>`
           : d.branch !== user.branch
-            ? `<button class="btn small" id="applyBtn-${d.id}" disabled title="Open to ${escapeHtml(d.branch)} only">Not eligible</button>`
-            : `<button class="btn small ok" id="applyBtn-${d.id}" onclick="applyToDrive(${d.id})">Apply</button>`}
-        <button class="btn small" id="jdBtn-${d.id}" onclick="showJd(${d.id})">View JD</button>
-        <a href="company.html?driveId=${d.id}" target="_blank" id="companyLink-${d.id}">Company</a>
+            ? `<button class="btn btn--sm" id="applyBtn-${d.id}" disabled title="Open to ${escapeHtml(d.branch)} only">Not eligible</button>`
+            : `<button class="btn btn--sm" id="applyBtn-${d.id}" onclick="applyToDrive(${d.id})">Apply</button>`}
+        <button class="btn-ghost" id="jdBtn-${d.id}" onclick="showJd(${d.id})">View JD</button>
+        <a href="company.html?driveId=${d.id}" target="_blank" class="btn-ghost" id="companyLink-${d.id}">Company</a>
         <a href="#" class="row-action" id="quickLink-${d.id}" onclick="showJd(${d.id}); return false;">Quick view</a>
+        </div>
       </td>
     </tr>`).join('');
   document.getElementById('driveCount').textContent = drives.length;
