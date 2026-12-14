@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Job Description</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="background:#fff; padding:10px 14px;">
+  <h3 id="jdTitle">No drive selected</h3>
+  <p id="jdDescription" class="muted">Choose "View JD" on a drive.</p>
+  <script src="js/auth.js"></script>
+  <script>
+    const id = new URLSearchParams(location.search).get('driveId');
+    if (id) {
+      api('/drives/' + id)
+        .then(d => {
+          document.getElementById('jdTitle').textContent = d.company + ' - ' + d.roleTitle;
+          const p = document.getElementById('jdDescription');
+          p.className = '';
+          p.textContent = d.description || 'No description provided.';
+        });
+    }
+  </script>
+</body>
+</html>

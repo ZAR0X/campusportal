@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f6f9; color: #222; }
+header { background: #1f3a5f; color: #fff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+header h1 { font-size: 20px; margin: 0; }
+header nav a, header nav button { color: #fff; margin-left: 16px; text-decoration: none; font-size: 14px; }
+header nav button { background: none; border: 1px solid #fff; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+.card { background: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 20px; }
+.narrow { max-width: 400px; margin: 60px auto; }
+label { display: block; font-size: 14px; margin: 12px 0 4px; }
+input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], select, textarea {
+  width: 100%; padding: 8px; border: 1px solid #bbb; border-radius: 4px; font-size: 14px; }
+.inline { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.inline > div { flex: 1; min-width: 150px; }
+.check { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.check label { margin: 0; }
+button.btn { background: #1f6feb; color: #fff; border: none; border-radius: 4px; padding: 8px 16px; cursor: pointer; font-size: 14px; margin-top: 14px; }
+button.btn:disabled { background: #999; cursor: default; }
+button.btn.small { padding: 4px 10px; margin: 0; font-size: 13px; }
+button.btn.danger { background: #d1242f; }
+button.btn.ok { background: #1a7f37; }
+.error { color: #d1242f; font-size: 14px; min-height: 18px; margin-top: 10px; }
+.success { color: #1a7f37; font-size: 14px; min-height: 18px; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e3e3e3; }
+th { background: #eef2f7; position: sticky; top: 0; }
+tr:hover td { background: #f7faff; }
+.table-wrap { max-height: 260px; overflow-y: auto; border: 1px solid #e3e3e3; }
+/* Hover-only action link (Selenium Actions demo) */
+.row-action { visibility: hidden; color: #1f6feb; font-size: 13px; }
+tr:hover .row-action { visibility: visible; }
+.status-APPLIED { color: #9a6700; font-weight: bold; }
+.status-SHORTLISTED { color: #1a7f37; font-weight: bold; }
+iframe#jdFrame { width: 100%; height: 160px; border: 1px solid #ccc; border-radius: 4px; background: #fff; }
+.muted { color: #666; font-size: 13px; }

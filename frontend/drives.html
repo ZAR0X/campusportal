@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Drives - Placement Drive Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Placement Drive Portal</h1>
+    <nav>
+      <span id="welcomeUser"></span>
+      <a href="drives.html" id="navDrives">Drives</a>
+      <a href="my-applications.html" id="navMyApps">My Applications</a>
+      <button id="logoutBtn">Logout</button>
+    </nav>
+  </header>
+  <main>
+    <div class="card">
+      <h2>Placement Drives</h2>
+      <div class="inline">
+        <div>
+          <label for="branchFilter">Branch</label>
+          <select id="branchFilter">
+            <option value="">All branches</option>
+            <option value="CSE">CSE</option>
+            <option value="IT">IT</option>
+            <option value="ECE">ECE</option>
+            <option value="MECH">MECH</option>
+          </select>
+        </div>
+        <div>
+          <label for="companyFilter">Company</label>
+          <select id="companyFilter">
+            <option value="">All companies</option>
+          </select>
+        </div>
+      </div>
+      <div id="drivesMsg" class="success"></div>
+      <div class="table-wrap" id="drivesTableWrap">
+        <table id="drivesTable">
+          <thead>
+            <tr><th>Company</th><th>Role</th><th>Branch</th><th>Package (LPA)</th><th>Last date</th><th>Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="muted">Rows loaded: <span id="driveCount">0</span></p>
+    </div>
+    <div class="card">
+      <h3>Job Description</h3>
+      <p class="muted">Click "View JD" on a drive to load its description below.</p>
+      <iframe id="jdFrame" name="jdFrame" src="jd.html"></iframe>
+    </div>
+  </main>
+  <script src="js/auth.js"></script>
+  <script src="js/drives.js"></script>
+</body>
+</html>

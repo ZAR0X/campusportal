@@ -1,0 +1,25 @@
+target/
+test-output/
+.idea/
+.classpath
+.project
+.settings/
+.DS_Store
+
+# Eclipse extras
+bin/
+.metadata/
+.factorypath
+.apt_generated/
+
+# VS Code / IntelliJ files
+.vscode/
+*.iml
+
+# Logs and local env files
+*.log
+.env
+.env.*
+
+# Node, in case the frontend gets npm tooling later
+node_modules/

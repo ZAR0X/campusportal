@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Company Profile</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header><h1>Company Profile</h1></header>
+  <main>
+    <div class="card">
+      <h2 id="companyName">Loading...</h2>
+      <p><strong>Role:</strong> <span id="companyRole"></span></p>
+      <p><strong>Eligible branch:</strong> <span id="companyBranch"></span></p>
+      <p><strong>Package:</strong> <span id="companyPackage"></span> LPA</p>
+      <p><strong>Apply before:</strong> <span id="companyLastDate"></span></p>
+      <button class="btn" id="closeWindowBtn" onclick="window.close()">Close window</button>
+    </div>
+  </main>
+  <script src="js/auth.js"></script>
+  <script>
+    const id = new URLSearchParams(location.search).get('driveId');
+    api('/drives/' + id)
+      .then(d => {
+        document.title = d.company + ' - Company Profile';
+        document.getElementById('companyName').textContent = d.company;
+        document.getElementById('companyRole').textContent = d.roleTitle;
+        document.getElementById('companyBranch').textContent = d.branch;
+        document.getElementById('companyPackage').textContent = d.packageLpa;
+        document.getElementById('companyLastDate').textContent = d.lastDate;
+      });
+  </script>
+</body>
+</html>

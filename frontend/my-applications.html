@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Applications - Placement Drive Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Placement Drive Portal</h1>
+    <nav>
+      <span id="welcomeUser"></span>
+      <a href="drives.html" id="navDrives">Drives</a>
+      <a href="my-applications.html" id="navMyApps">My Applications</a>
+      <button id="logoutBtn">Logout</button>
+    </nav>
+  </header>
+  <main>
+    <div class="card">
+      <h2>My Applications</h2>
+      <div id="appsMsg" class="success"></div>
+      <table id="myAppsTable">
+        <thead>
+          <tr><th>Company</th><th>Role</th><th>Applied on</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="noApps" class="muted" style="display:none">You have not applied to any drive yet.</p>
+    </div>
+  </main>
+  <script src="js/auth.js"></script>
+  <script src="js/applications.js"></script>
+</body>
+</html>
