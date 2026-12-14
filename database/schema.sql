@@ -1,16 +1,17 @@
 -- Placement Drive Portal: schema
--- Runs in the existing `campushire` database (same MySQL user as last time).
--- WARNING: drops and re-creates the three portal tables.
+-- Safe to re-run on MySQL and TiDB Cloud: creates the `campushire` database if it is missing.
+-- WARNING: drops and re-creates the portal tables, so all data is lost.
+CREATE DATABASE IF NOT EXISTS campushire;
 USE campushire;
 
-SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS sessions;
-DROP TABLE IF EXISTS applications;
-DROP TABLE IF EXISTS drives;
-DROP TABLE IF EXISTS users;
-SET FOREIGN_KEY_CHECKS = 1;
+-- Drop child tables before the tables they reference, so no foreign-key switch is needed
+-- (TiDB Cloud's SQL Editor may not keep SET FOREIGN_KEY_CHECKS between statements).
+DROP TABLE IF EXISTS campushire.sessions;
+DROP TABLE IF EXISTS campushire.applications;
+DROP TABLE IF EXISTS campushire.drives;
+DROP TABLE IF EXISTS campushire.users;
 
-CREATE TABLE users (
+CREATE TABLE campushire.users (
     id        BIGINT       NOT NULL AUTO_INCREMENT,
     name      VARCHAR(100) NOT NULL,
     email     VARCHAR(150) NOT NULL,
@@ -22,7 +23,7 @@ CREATE TABLE users (
     CONSTRAINT ck_users_role CHECK (role IN ('STUDENT', 'ADMIN'))
 );
 
-CREATE TABLE drives (
+CREATE TABLE campushire.drives (
     id           BIGINT        NOT NULL AUTO_INCREMENT,
     company      VARCHAR(100)  NOT NULL,
     role_title   VARCHAR(100)  NOT NULL,
@@ -33,7 +34,7 @@ CREATE TABLE drives (
     PRIMARY KEY (id)
 );
 
-CREATE TABLE applications (
+CREATE TABLE campushire.applications (
     id          BIGINT      NOT NULL AUTO_INCREMENT,
     user_id     BIGINT      NOT NULL,
     drive_id    BIGINT      NOT NULL,
@@ -42,16 +43,16 @@ CREATE TABLE applications (
     PRIMARY KEY (id),
     CONSTRAINT ck_app_status CHECK (status IN ('APPLIED', 'SHORTLISTED')),
     CONSTRAINT uk_app_user_drive UNIQUE (user_id, drive_id),
-    CONSTRAINT fk_app_user  FOREIGN KEY (user_id)  REFERENCES users(id),
-    CONSTRAINT fk_app_drive FOREIGN KEY (drive_id) REFERENCES drives(id)
+    CONSTRAINT fk_app_user  FOREIGN KEY (user_id)  REFERENCES campushire.users(id),
+    CONSTRAINT fk_app_drive FOREIGN KEY (drive_id) REFERENCES campushire.drives(id)
 );
 
 -- Login sessions: the browser keeps only the random token.
 -- Every API call sends it, and the server looks up the user (and their role) here.
-CREATE TABLE sessions (
+CREATE TABLE campushire.sessions (
     token       VARCHAR(64) NOT NULL,
     user_id     BIGINT      NOT NULL,
     expires_at  DATETIME    NOT NULL,
     PRIMARY KEY (token),
-    CONSTRAINT fk_session_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    CONSTRAINT fk_session_user FOREIGN KEY (user_id) REFERENCES campushire.users(id) ON DELETE CASCADE
 );
