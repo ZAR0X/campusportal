@@ -16,11 +16,9 @@
         <testng.version>7.12.0</testng.version>
         <mysql.version>9.3.0</mysql.version>
         <log4j.version>2.25.2</log4j.version>
+        <dotenv.version>3.2.0</dotenv.version>
         <!-- Which suite to run: mvn test -Dsuite=testng-parallel.xml -->
         <suite>testng.xml</suite>
-        <!-- Which browser: mvn test -Dbrowser=firefox  (chrome, firefox, edge, safari) -->
-        <browser>chrome</browser>
-        <headless>false</headless>
     </properties>
 
     <dependencies>
@@ -42,6 +40,13 @@
             <version>${mysql.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- Reads the .env files (site URL, users, DB password) -->
+        <dependency>
+            <groupId>io.github.cdimascio</groupId>
+            <artifactId>dotenv-java</artifactId>
+            <version>${dotenv.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-core</artifactId>
@@ -52,18 +57,15 @@
 
     <build>
         <plugins>
+            <!-- 3.5.x: Surefire 3.6+ can no longer run a TestNG suite XML -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.6.1</version>
+                <version>3.5.4</version>
                 <configuration>
                     <suiteXmlFiles>
                         <suiteXmlFile>${suite}</suiteXmlFile>
                     </suiteXmlFiles>
-                    <systemPropertyVariables>
-                        <browser>${browser}</browser>
-                        <headless>${headless}</headless>
-                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>

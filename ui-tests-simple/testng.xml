@@ -1,0 +1,14 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Site URL and logins come from .env (TEST_ENV=local or deployed) -->
+<suite name="CampusHire UI tests" verbose="1">
+    <test name="User">
+        <classes>
+            <class name="com.placement.tests.UserTest"/>
+        </classes>
+    </test>
+    <test name="Admin">
+        <classes>
+            <class name="com.placement.tests.AdminTest"/>
+        </classes>
+    </test>
+</suite>

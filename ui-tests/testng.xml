@@ -1,5 +1,5 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<!-- Full regression suite (runs one test at a time). Browser: -Dbrowser=chrome|firefox|edge|safari -->
+<!-- Full regression suite (runs one test at a time). Environment, site and browser come from ui-tests/.env -->
 <suite name="CampusHire full regression" verbose="1">
     <listeners>
         <listener class-name="com.placement.tests.listeners.SuiteListener"/>
@@ -7,10 +7,9 @@
         <listener class-name="com.placement.tests.listeners.CustomReporter"/>
     </listeners>
 
-    <!-- Parameterization using XML: read with @Parameters in the tests -->
+    <!-- Parameterization using XML: read with @Parameters in RegisterTest.
+         Site URL, users and passwords are NOT here: they come from the .env files. -->
     <parameter name="registerBranch" value="IT"/>
-    <parameter name="adminEmail" value="admin@portal.com"/>
-    <parameter name="adminPassword" value="admin123"/>
 
     <test name="Login and registration">
         <classes>

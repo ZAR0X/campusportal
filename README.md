@@ -30,10 +30,18 @@ CampusPortal/
    python3 -m http.server 5500
    ```
    Open http://localhost:5500/index.html
-4. **UI tests** (backend and frontend must be running; Chrome installed):
+4. **UI tests** (backend and frontend must be running; Chrome installed).
+   Settings live in `.env` files inside `ui-tests/` (read with the dotenv-java library):
+   | File | Holds |
+   |---|---|
+   | `.env` | `TEST_ENV=local` or `deployed`, plus `BROWSER`, `HEADLESS`, `TIMEOUT` |
+   | `.env.local` | `BASE_URL`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, student and admin logins for the local site |
+   | `.env.deployed` | the same keys for the deployed site |
+   | `.env.example` | template, the only one committed to git |
+
+   Put your MySQL password in `DB_PASSWORD` in `.env.local` once. To test the deployed site, fill in `.env.deployed` and change `TEST_ENV=deployed` in `.env`. A `-DKEY=value` flag or a real environment variable overrides the files for one run (for example `-DTEST_ENV=deployed` or `-DBROWSER=firefox`).
    ```bash
    cd ui-tests
-   export DB_PASSWORD='your-mysql-password'
    mvn test                                   # full regression (testng.xml)
    ```
    | Command | What it runs |
@@ -42,9 +50,10 @@ CampusPortal/
    | `mvn test -Dsuite=testng-parallel.xml` | 3 classes at a time, one browser each |
    | `mvn test -Dsuite=testng-crossbrowser.xml` | Chrome and Safari side by side (`safaridriver --enable` once first) |
    | `mvn test -Dsuite=testng-failure-demo.xml` | 2 tests that fail on purpose (screenshot + failure analysis) |
-   | `mvn test -Dbrowser=firefox` / `-Dheadless=true` | another browser / no window |
+   | `mvn test -DBROWSER=firefox` / `-DHEADLESS=true` | another browser / no window |
+   | `mvn test -DTEST_ENV=deployed` | the deployed site, without editing `.env` |
 
-   In Eclipse: right-click any `testng*.xml` → Run As → TestNG Suite (add `DB_PASSWORD` in the run configuration's Environment tab).
+   In Eclipse: right-click any `testng*.xml` → Run As → TestNG Suite. Nothing to add in the run configuration: the `.env` files are read from the `ui-tests` folder.
 
    Outputs: `ui-tests/test-output/custom-report.html` (custom report), `results.csv` (every result + failure analysis), `screenshots/`, `healing-log.csv`; `ui-tests/logs/automation.log` (Log4j); TestNG default reports in `ui-tests/target/surefire-reports/` (`index.html`, `emailable-report.html`).
 
@@ -162,7 +171,7 @@ src/test/resources/          config.properties (object repository / settings), l
 | AI integration | SelfHealingLocator (self-healing + learned locators), WaitUtils.waitForStableRowCount (intelligent wait), FailureAnalyzer (failure classification in the reports). These are rule-based, not a trained model. AI-assisted test generation and test optimization are not implemented. |
 
 ### Why the UI tests need the DB password
-The test plan asks to verify results directly in MySQL (TC01 user row, TC04 row count, TC06/TC07 application row, TC10 new drive, TC11 status, session rows). The tests open a JDBC connection for that, and also use it to put data back before a re-run (TC06 deletes its old application, TC11 resets the status). No password is stored in the project: it is read from `DB_PASSWORD`.
+The test plan asks to verify results directly in MySQL (TC01 user row, TC04 row count, TC06/TC07 application row, TC10 new drive, TC11 status, session rows). The tests open a JDBC connection for that, and also use it to put data back before a re-run (TC06 deletes its old application, TC11 resets the status). The password is in `ui-tests/.env.local` (or `.env.deployed`), which git ignores.
 
 Tests are re-runnable: TC01/TC10 use unique names, TC06 deletes its old application first, TC11 resets the seeded application to APPLIED. Running `seed.sql` gives a fully clean start.
 

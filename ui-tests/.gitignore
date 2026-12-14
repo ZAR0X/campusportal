@@ -1,3 +1,7 @@
 target/
 test-output/
 logs/
+# secrets: keep only .env.example in git
+.env
+.env.local
+.env.deployed
