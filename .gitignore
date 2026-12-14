@@ -20,6 +20,7 @@ bin/
 *.log
 .env
 .env.*
+!.env.example
 
 # Node, in case the frontend gets npm tooling later
 node_modules/
